@@ -1493,6 +1493,12 @@ var AUDIO_MAP = { l1:'l1.mp3', l2:'l2.mp3', l3:'l3.mp3', l4:'l4.mp3', l5:'l5.mp3
 var TTS = { rate: 0.85, token: 0, speaking: false, timer: null };
 var AUDIO = { el: null, token: 0, failed: {}, currentId: '' };
 function isWeChat() { return /MicroMessenger/i.test(navigator.userAgent || ''); }
+// 微信 X5 里 target=_blank 常被拦截：用 JS 主动打开，失败则当前窗口跳转
+function openSource(e, url) {
+  if (e && e.preventDefault) e.preventDefault();
+  try { var w = window.open(url, '_blank'); if (w) return; } catch (err) {}
+  try { window.location.href = url; } catch (err2) {}
+}
 function audioEl() { if (!AUDIO.el) { AUDIO.el = new Audio(); AUDIO.el.preload = 'auto'; } return AUDIO.el; }
 function chemAudioData(){ return (typeof CHEM_AUDIO_DATA!=='undefined' && CHEM_AUDIO_DATA) ? CHEM_AUDIO_DATA : {}; }
 // 内联 base64 优先；外链仅在发布目录带 audio/ 时作为兜底
@@ -2277,9 +2283,9 @@ function renderConcepts() {
     '<div style="font-size:14px;line-height:1.8;margin-bottom:10px;"><b>'+esc(TEXTBOOK.version)+'</b><br>'+esc(TEXTBOOK.note)+'</div>'+
     '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><tr style="background:var(--bg);"><th style="padding:8px;text-align:left;">册/单元</th><th>单元名</th><th>核心内容（2024新版）</th><th>考点</th></tr>'+rows+'</table></div></div>';
   var src = '<div class="card"><div class="card-title">📖 来源依据</div><div style="font-size:13px;line-height:1.9;">'+
-    SOURCES.map(function(s){ return '• <a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a> — '+esc(s[2]); }).join('<br>')+
-    '<br>• <a href="https://zy.21cnjy.com/27045045" target="_blank" rel="noopener">21世纪教育网《2024新教材改动对照与增删清单（九年级化学）》</a> — 12单元并为11单元，单元更名（课本对齐依据）'+
-    '<br>• <a href="https://www.pep.com.cn/products/jc/czjks/201510/t20151026_1250692.shtml" target="_blank" rel="noopener">人民教育出版社《化学九年级上册》目录（旧版对照）</a> — 用于对照 2024 新版改动，新版依据上方 21cnjy 清单</div></div>';
+    SOURCES.map(function(s){ return '• <a href="'+esc(s[1])+'" onclick="openSource(event,this.href)" style="cursor:pointer;">'+esc(s[0])+'</a> — '+esc(s[2]); }).join('<br>')+
+    '<br>• <a href="https://zy.21cnjy.com/27045045" onclick="openSource(event,this.href)" style="cursor:pointer;">21世纪教育网《2024新教材改动对照与增删清单（九年级化学）》</a> — 12单元并为11单元，单元更名（课本对齐依据）'+
+    '<br>• <a href="https://www.pep.com.cn/products/jc/czjks/201510/t20151026_1250692.shtml" onclick="openSource(event,this.href)" style="cursor:pointer;">人民教育出版社《化学九年级上册》目录（旧版对照）</a> — 用于对照 2024 新版改动，新版依据上方 21cnjy 清单</div></div>';
   // 朗读设置只放在互动实验页（那里有实验要点朗读）；知识要点页无朗读内容，不放面板避免串台
   document.getElementById('concepts-container').innerHTML = book +
     '<div class="card"><div class="card-title">12个考点专题（点关键词搜索）</div><div id="grammar-list"></div></div>' + src;
@@ -2445,7 +2451,7 @@ var ZKANA_SECTIONS = {
       '<b>优先级</b>：学校发的深圳历年真题 ＞ 深圳各区一模 / 二模 ＞ 人教社配套单元卷 ＞ 教辅改编题。<br>'+
       '<b>怎么用</b>：按 40 分钟限时做完整卷；对答案时把每道错题归到本页「易错陷阱库」的某一条；同一坑错两次，回「知识要点」重读对应单元。<br>'+
       '<b>避坑提醒</b>：凡出现「第十二单元」「酸和碱 + 盐化肥两个单元」「肥皂水区分硬水软水」的卷子，都是旧版，直接不用。<br>'+
-      '<b>教材依据</b>：<a href="https://zy.21cnjy.com/27045045" target="_blank" rel="noopener" style="color:var(--primary);">2024 新教材改动对照与增删清单（人教版九年级化学）</a></div></div>';
+      '<b>教材依据</b>：<a href="https://zy.21cnjy.com/27045045" onclick="openSource(event,this.href)" style="color:var(--primary);cursor:pointer;">2024 新教材改动对照与增删清单（人教版九年级化学）</a></div></div>';
   }
 };
 var ZK_EXAMPLES=[
